@@ -129,7 +129,7 @@ void Launcher::tick() {
         g_spark_phase += 1.0f;
         int idx = ((int)g_spark_phase) % burst::N_FRAMES;
         Spark::draw_frame(g_spark_canvas, idx, theme::IVORY);
-        g_spark_canvas.pushSprite(8, theme::CONTENT_TOP + 22);
+        Spark::push(g_spark_canvas, 8, theme::CONTENT_TOP + 22);
     }
 
     if (!M5Cardputer.Keyboard.isChange()) return;

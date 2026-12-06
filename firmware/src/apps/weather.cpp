@@ -259,7 +259,7 @@ void draw_spark(int x, int y) {
     }
     int idx = ((int)g_anim_phase) % ui::burst::N_FRAMES;
     ui::Spark::draw_frame(g_spark, idx, theme::IVORY);
-    g_spark.pushSprite(x, y);
+    ui::Spark::push(g_spark, x, y);
 }
 
 void paint_loading() {

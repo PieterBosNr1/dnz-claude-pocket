@@ -233,7 +233,7 @@ void anim_tick() {
     ui::Spark::draw_frame(g_spark, idx, theme::IVORY);
     // Spark lives at the left edge so the status banner above + text panel
     // to the right can both stay legible.
-    g_spark.pushSprite(4, theme::CONTENT_TOP + 22);
+    ui::Spark::push(g_spark, 4, theme::CONTENT_TOP + 22);
 }
 
 void set_state(State s, const char* status) {
