@@ -8,6 +8,32 @@ and OpenAI APIs.
 brief and the implementation notes (§12) that explain the non-obvious
 decisions in this codebase.
 
+## Helping someone set up their device
+
+This repo is a DNZ (De Nieuwe Zaak) Christmas gift. Many people opening it
+are **not developers** and want their Cardputer working. If the user asks to
+set up, build, flash or "get this running", follow the **Setup steps** in
+[`README-DNZ.md`](README-DNZ.md) and explain each step in plain language.
+
+Rules for that flow:
+
+- **Never ask for API keys or Wi-Fi passwords in the chat**, and never print
+  `firmware/config.h`. Copy `config.example.h` → `config.h`, open it for the
+  user (`open` on macOS, `start` on Windows, or name the path), tell them
+  which lines to fill in (keys come from Keeper), and wait for "done".
+- Check the result without printing the keys, e.g.
+  `grep -c 'replace-me' firmware/config.h` must be `0`, plus a length or
+  prefix check (`sk-ant-`, `sk-`).
+- Install PlatformIO Core if `pio` is missing (`brew install platformio` on
+  macOS, otherwise `python3 -m pip install --user platformio`; fall back to
+  `python3 -m platformio` if `pio` isn't on PATH).
+- Find the port with `pio device list` (macOS: `/dev/cu.usbmodem*`), then
+  `cd firmware && pio run -t upload`. If no port shows up, walk them through
+  a data cable check and download mode (hold G0, tap RST, release G0).
+- Never commit `config.h`, and don't commit or push anything unless asked.
+- Finish by pointing them at "First use on the device" and "Wi-Fi tips" in
+  `README-DNZ.md` (2.4 GHz only, no enterprise or captive-portal Wi-Fi).
+
 Quick orientation:
 
 - **Board:** Cardputer ADV, ESP32-S3FN8 (StampS3A), **no PSRAM** (the main

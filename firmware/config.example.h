@@ -5,7 +5,11 @@
 
 #pragma once
 
-// --- API keys ---------------------------------------------------------------
+//
+// DNZ colleagues: see README-DNZ.md. Only the two API keys are required;
+// you'll find both in Keeper. Keep the quotes, replace only the text inside.
+
+// --- API keys (required, from Keeper) ---------------------------------------
 #define OPENAI_API_KEY     "sk-...replace-me..."
 #define ANTHROPIC_API_KEY  "sk-ant-...replace-me..."
 
@@ -21,5 +25,9 @@
 #define TTS_FORMAT         "pcm"       // raw 24 kHz mono int16 — no decoder
 
 // --- Optional default Wi-Fi (Settings can override & persist) ---------------
+// Your own network. Leave empty to pick one on the device (Settings → Wi-Fi).
+// Must be 2.4 GHz with a plain password: 5 GHz, company/enterprise logins
+// and hotel-style login pages don't work. A phone hotspot is a good fallback
+// (iPhone: turn on "Maximize Compatibility").
 #define DEFAULT_WIFI_SSID  ""
 #define DEFAULT_WIFI_PASS  ""

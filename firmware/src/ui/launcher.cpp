@@ -22,7 +22,10 @@ struct Entry {
 // convention — the everyday apps are at the top so the cursor lands on
 // one of them after a fresh boot.
 constexpr Entry ENTRIES[] = {
-    {"Claude Buddy",  "BLE companion",   app::Screen::BUDDY},
+    // Claude Buddy is hidden from the menu: it's still a stub (the BLE
+    // companion hasn't been ported) and would only confuse people. The
+    // screen and apps/buddy.* are kept; uncomment this line to bring it back.
+    // {"Claude Buddy",  "BLE companion",   app::Screen::BUDDY},
     {"Claude Pocket", "Talk to Claude",  app::Screen::POCKET},
     {"Orbit Fighter",  "Pixel shmup",     app::Screen::ORBIT},
     {"Radio",         "Internet radio",  app::Screen::RADIO},

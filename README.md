@@ -1,5 +1,9 @@
 # Claude Pocket
 
+> **🎄 Got this Cardputer from De Nieuwe Zaak?** Start with
+> **[README-DNZ.md](README-DNZ.md)**. It has a copy-paste prompt that lets
+> Claude Code set everything up for you.
+
 A pocket-sized voice assistant for the **M5Stack Cardputer ADV**. Press OK,
 speak, Claude answers out loud. Two API keys, no cloud middleware — the
 device talks straight to the Anthropic and OpenAI APIs.
@@ -45,8 +49,9 @@ A Claude-styled launcher with eight entries:
   detects when you're done (VAD), transcribes, thinks, and speaks back. The
   last 10 messages of conversation history persist across turns, so follow-up
   questions like "and how old is she?" resolve their own context.
-- **Claude Buddy** — info screen pointing at the BLE companion from the
-  upstream [build-with-claude](https://github.com/moremas/build-with-claude)
+- **Claude Buddy** — *hidden from the menu in this build* (still a stub).
+  An info screen pointing at the BLE companion from the upstream
+  [build-with-claude](https://github.com/moremas/build-with-claude)
   bundle. Porting the actual BLE GATT pairing to this C++ firmware is open
   work.
 - **Orbit Fighter** — a Claude-themed side-scrolling pixel shoot-em-up. Five
