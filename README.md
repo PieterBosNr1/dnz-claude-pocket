@@ -1,5 +1,13 @@
 # Claude Pocket
 
+<p align="center">
+  <a href="https://youtu.be/GLVCOMFfJ5E">
+    <img src="https://img.youtube.com/vi/GLVCOMFfJ5E/hqdefault.jpg" alt="Watch the video on YouTube" width="480">
+  </a>
+  <br>
+  ▶️ <a href="https://youtu.be/GLVCOMFfJ5E">Watch the video on YouTube</a>
+</p>
+
 > **🎄 Got this Cardputer from De Nieuwe Zaak?** Start with
 > **[README-DNZ.md](README-DNZ.md)**. It has a copy-paste prompt that lets
 > Claude Code set everything up for you.
