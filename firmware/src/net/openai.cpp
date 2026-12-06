@@ -25,16 +25,16 @@ int last_tts_status() { return g_last_tts_status; }
 namespace {
 
 // Build the fixed multipart prefix + suffix around the WAV payload.
-std::string multipart_prefix() {
+std::string multipart_prefix(const char* language) {
     std::string s;
     s.reserve(512);
     s += "--"; s += BOUNDARY; s += "\r\n";
     s += "Content-Disposition: form-data; name=\"model\"\r\n\r\n";
     s += STT_MODEL;
     s += "\r\n--"; s += BOUNDARY; s += "\r\n";
-    if (sizeof(STT_LANGUAGE) > 1) {
+    if (language && *language) {
         s += "Content-Disposition: form-data; name=\"language\"\r\n\r\n";
-        s += STT_LANGUAGE;
+        s += language;
         s += "\r\n--"; s += BOUNDARY; s += "\r\n";
     }
     s += "Content-Disposition: form-data; name=\"response_format\"\r\n\r\n";
@@ -54,11 +54,12 @@ std::string multipart_suffix() {
 
 }  // namespace
 
-std::string transcribe(const char* path, size_t sample_count) {
+std::string transcribe(const char* path, size_t sample_count, const char* language) {
+    if (!language) language = STT_LANGUAGE;
     audio::WavHeader hdr;
     audio::make_wav_header(hdr, sample_count, 16000);
 
-    std::string prefix = multipart_prefix();
+    std::string prefix = multipart_prefix(language);
     std::string suffix = multipart_suffix();
     const size_t pcm_bytes = sample_count * 2;
     const size_t content_length = prefix.size() + sizeof(hdr.bytes) + pcm_bytes + suffix.size();

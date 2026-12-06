@@ -32,7 +32,7 @@ struct Lang {
 };
 
 constexpr Lang LANGS[] = {
-    {"de", "DE", "German"},
+    {"nl", "NL", "Dutch"},
     {"en", "EN", "English"},
 };
 constexpr int N_LANGS = sizeof(LANGS) / sizeof(LANGS[0]);
@@ -54,7 +54,7 @@ constexpr uint32_t POOL_SAMPLES = 16384;
 static int16_t     g_pool_buf[POOL_SAMPLES];
 static int16_t     g_chunk_buf[CHUNK_SAMPLES];
 
-int      g_src = 0;          // index into LANGS — DE by default
+int      g_src = 0;          // index into LANGS — NL by default
 int      g_dst = 1;          // EN
 State    g_state = State::IDLE;
 char     g_source_text[256] = {0};
@@ -89,7 +89,7 @@ void paint() {
                        to565(theme::IVORY));
     M5.Display.setTextDatum(top_left);
 
-    // Direction pill: "DE → EN" right under the status bar.
+    // Direction pill: "NL → EN" right under the status bar.
     M5.Display.setTextColor(to565(theme::DARK), to565(theme::IVORY));
     M5.Display.setTextSize(1.8f);
     char dir[16];
@@ -239,7 +239,7 @@ void transcribe_and_translate() {
         return;
     }
     set_state(State::TRANSCRIBING, "Transcribing...");
-    std::string text = net::transcribe(REC_FILE_PATH, g_pcm_pos);
+    std::string text = net::transcribe(REC_FILE_PATH, g_pcm_pos, LANGS[g_src].code);
     if (text.empty()) {
         set_state(State::ERROR, "Whisper error");
         return;

@@ -20,7 +20,7 @@
 #define TTS_VOICE          "coral"                     // try: alloy, coral, sage
 
 // --- Behaviour --------------------------------------------------------------
-#define STT_LANGUAGE       "de"        // "" = auto-detect
+#define STT_LANGUAGE       "nl"        // Dutch; "en" = English, "" = auto-detect
 #define CLAUDE_MAX_TOKENS  120         // ~30 s of spoken audio
 #define TTS_FORMAT         "pcm"       // raw 24 kHz mono int16 — no decoder
 

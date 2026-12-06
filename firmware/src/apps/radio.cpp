@@ -33,18 +33,23 @@ struct Station {
 // handshake. Without PSRAM there's no obvious workaround; tried, OOM'd,
 // removed. If AIDA ever publishes an MP3 mirror we can put it back.
 constexpr Station STATIONS[] = {
-    // User picks (Germany / DACH)
-    {"Antenne 1 Heilbronn",   "http://stream.antenne1.de/a1hn/livestream2.mp3"},
-    {"Antenne Bayern Chill",  "http://mp3channels.webradio.antenne.de/chillout"},
-    {"Charivari",             "http://rs5.stream24.net/stream"},
-    {"Inselradio Mallorca",   "http://inselradiomallorca.stream06.radiohost.de/inselradiomallorca-live_mp3-128"},
-    // Popular worldwide — all MP3 HTTP so the libhelix-mp3 path can decode
-    // them on this no-PSRAM chip. URLs picked from radio-browser's top
-    // click counts and double-checked manually.
-    {"1LIVE",                 "http://wdr-1live-live.icecast.wdr.de/wdr/1live/live/mp3/128/stream.mp3"},
+    // Dutch stations first. All plain-HTTP MP3 (verified 2026-11-06);
+    // the streamtheworld / Qmusic URLs 302-redirect to a live node, which
+    // the Audio library follows.
+    {"NPO Radio 1",           "http://icecast.omroep.nl/radio1-bb-mp3"},
+    {"NPO Radio 2",           "http://icecast.omroep.nl/radio2-bb-mp3"},
+    {"NPO 3FM",               "http://icecast.omroep.nl/3fm-bb-mp3"},
+    {"NPO Klassiek",          "http://icecast.omroep.nl/radio4-bb-mp3"},
+    {"NPO Radio 5",           "http://icecast.omroep.nl/radio5-bb-mp3"},
+    {"NPO FunX",              "http://icecast.omroep.nl/funx-bb-mp3"},
+    {"Radio 538",             "http://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3"},
+    {"Qmusic",                "http://icecast-qmusicnl-cdp.triple-it.nl/Qmusic_nl_live_96.mp3"},
+    {"Sky Radio",             "http://playerservices.streamtheworld.com/api/livestream-redirect/SKYRADIO.mp3"},
+    {"Radio 10",              "http://playerservices.streamtheworld.com/api/livestream-redirect/RADIO10.mp3"},
+    {"Radio Veronica",        "http://playerservices.streamtheworld.com/api/livestream-redirect/VERONICA.mp3"},
+    {"100% NL",               "http://stream.100p.nl/100pctnl.mp3"},
+    // A few international MP3 streams.
     {"BBC World Service",     "http://stream.live.vc.bbcmedia.co.uk/bbc_world_service"},
-    {"NPR News",              "http://npr-ice.streamguys1.com/live.mp3"},
-    {"KEXP 90.3 Seattle",     "http://kexp-mp3-128.streamguys1.com/kexp128.mp3"},
     {"Radio Paradise",        "http://stream.radioparadise.com/mp3-128"},
     {"SomaFM Groove Salad",   "http://ice1.somafm.com/groovesalad-128-mp3"},
 };

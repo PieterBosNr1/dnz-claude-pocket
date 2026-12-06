@@ -31,9 +31,9 @@ const char* default_system_prompt() {
         "  1. Give ONLY the headline answer first — one or two sentences "
         "     covering the most important point.\n"
         "  2. Then ask whether the user wants more. Phrase it naturally in "
-        "     their language. English: \"Want me to go deeper?\" / German: "
-        "     \"Soll ich mehr dazu erzählen?\"\n"
-        "  3. On the next turn, if they say yes (\"ja\", \"weiter\", \"more\", "
+        "     their language. English: \"Want me to go deeper?\" / Dutch: "
+        "     \"Zal ik er meer over vertellen?\"\n"
+        "  3. On the next turn, if they say yes (\"ja\", \"verder\", \"more\", "
         "     \"go on\", etc.), deliver the NEXT 25-second chunk and again "
         "     offer to continue. Repeat as long as they want.\n"
         "  4. Never dump the full long answer in one turn even if you think "
@@ -43,7 +43,14 @@ const char* default_system_prompt() {
         "blocks, no URLs read aloud, no emoji. Write the way a person would "
         "say it.\n"
         "\n"
-        "Match the user's language (German or English). If you didn't catch "
+        "You can search the web. Only do so when the question needs current "
+        "or local information (news, weather, prices, opening hours, recent "
+        "events). After searching, pick only the one or two most important "
+        "facts and say them in two or three plain spoken sentences — no "
+        "lists, no numbering, no bold, no headings, no intro like \"here are "
+        "the results\". Never read out URLs, source names or citations.\n"
+        "\n"
+        "Match the user's language (Dutch or English). If you didn't catch "
         "what they said, say so and ask them to repeat.";
 }
 
@@ -53,10 +60,23 @@ std::string claude_stream(const char* user_text,
                           std::function<void(const std::string&)> on_sentence,
                           const char* system_prompt) {
     JsonDocument req;
+    // Web search only for the Pocket assistant (default prompt), not for
+    // callers with their own prompt such as the Translator. Uses the basic
+    // web_search_20250305: the dynamic-filtering variant spends the whole
+    // small max_tokens budget on its filter code before any answer text.
+    const bool web_search = (system_prompt == nullptr);
     req["model"] = CLAUDE_MODEL;
-    req["max_tokens"] = CLAUDE_MAX_TOKENS;
+    // The search call itself costs ~20-30 output tokens; add headroom so
+    // the spoken answer keeps its CLAUDE_MAX_TOKENS budget.
+    req["max_tokens"] = CLAUDE_MAX_TOKENS + (web_search ? 60 : 0);
     req["stream"] = true;
     req["system"] = system_prompt ? system_prompt : default_system_prompt();
+    if (web_search) {
+        JsonObject tool = req["tools"].to<JsonArray>().add<JsonObject>();
+        tool["type"] = "web_search_20250305";
+        tool["name"] = "web_search";
+        tool["max_uses"] = 1;
+    }
 
     JsonArray messages = req["messages"].to<JsonArray>();
     if (!history_json.empty()) {
@@ -67,7 +87,16 @@ std::string claude_stream(const char* user_text,
     }
     JsonObject user_msg = messages.add<JsonObject>();
     user_msg["role"] = "user";
-    user_msg["content"] = user_text;
+    if (web_search) {
+        // After a search the model tends to fall back to markdown lists;
+        // a short per-turn reminder keeps it to spoken sentences. Only the
+        // request carries it — pocket's history stores the plain text.
+        std::string q = user_text;
+        q += "\n\n(Spoken reply: max three short sentences, no lists or markdown.)";
+        user_msg["content"] = q;
+    } else {
+        user_msg["content"] = user_text;
+    }
 
     std::string body;
     serializeJson(req, body);
@@ -83,9 +112,16 @@ std::string claude_stream(const char* user_text,
     std::string full_reply;
     std::string sentence_buf;
     std::string line_buf;
+    // Search-result events arrive as single ~20 KB lines we don't need.
+    // Stop buffering past this size; text_delta lines are far smaller.
+    constexpr size_t MAX_LINE = 4096;
+    bool line_overflow = false;
 
     auto process_event = [&](const std::string& line) {
         if (line.rfind("data: ", 0) != 0) return;
+        // Only text deltas matter. Skip everything else (search results,
+        // citations, tool input) before parsing to spare the heap.
+        if (line.find("\"text_delta\"") == std::string::npos) return;
         std::string payload = line.substr(6);
         if (payload == "[DONE]") return;
         JsonDocument ev;
@@ -95,7 +131,10 @@ std::string claude_stream(const char* user_text,
         if (strcmp(type, "content_block_delta") == 0) {
             const char* delta = ev["delta"]["text"];
             if (!delta) return;
-            std::string s = delta;
+            std::string s;
+            for (const char* p = delta; *p; ++p)
+                if (*p != '*' && *p != '#') s += *p;   // markdown safety net
+            if (s.empty()) return;
             full_reply += s;
             sentence_buf += s;
             on_token(s);
@@ -123,10 +162,13 @@ std::string claude_stream(const char* user_text,
                                         if (ch == '\n') {
                                             while (!line_buf.empty() && line_buf.back() == '\r')
                                                 line_buf.pop_back();
-                                            process_event(line_buf);
+                                            if (!line_overflow) process_event(line_buf);
                                             line_buf.clear();
-                                        } else {
+                                            line_overflow = false;
+                                        } else if (line_buf.size() < MAX_LINE) {
                                             line_buf += ch;
+                                        } else {
+                                            line_overflow = true;
                                         }
                                     }
                                 });

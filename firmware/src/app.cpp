@@ -116,6 +116,21 @@ void init() {
             }
         }
     }
+
+    // Last resort: the compile-time / SD-card Wi-Fi (DEFAULT_WIFI_SSID in
+    // config.h or wifi_ssid in /keys.txt). On success, persist it so the
+    // Settings screen and future boots know about it.
+    if (WiFi.status() != WL_CONNECTED) {
+        const char* fb_ssid = keys::wifi_ssid();
+        const char* fb_pass = keys::wifi_pass();
+        if (fb_ssid && *fb_ssid && s.wifi_ssid != fb_ssid &&
+            try_connect_quick(fb_ssid, fb_pass)) {
+            settings::remember_network(fb_ssid, fb_pass);
+            settings::save();
+        } else if (fb_ssid && *fb_ssid) {
+            Serial.printf("[boot] WiFi: fallback %s did not connect\n", fb_ssid);
+        }
+    }
 }
 
 void goto_screen(Screen s) {

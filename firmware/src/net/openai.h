@@ -14,7 +14,9 @@ namespace net {
 // the file (file size / 2). Streaming the file means we don't have to keep
 // the whole recording in RAM, so the only practical length cap is the
 // LittleFS partition size and Whisper's request timeout.
-std::string transcribe(const char* path, size_t sample_count);
+// `language` overrides STT_LANGUAGE (ISO 639-1, "" = auto-detect).
+std::string transcribe(const char* path, size_t sample_count,
+                       const char* language = nullptr);
 
 // HTTP status code from the last transcribe() call. -1 on transport failure,
 // otherwise the server's response code. Used by the UI to show error context
